@@ -11,7 +11,8 @@ export interface Notifier {
 /** Проверяет то, что заказ не может посчитать сервер: время и комментарий. */
 export function validateOrder(body: any): { ok: true; pickupAt: string; comment: string } | { ok: false; error: string } {
   if (!body || typeof body !== 'object') return { ok: false, error: 'bad body' }
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(body.pickupAt ?? '')) return { ok: false, error: 'bad pickup time' }
+  // "12:15" на сегодня или "08:00 завтра", когда кофейня уже закрылась
+  if (!/^([01]\d|2[0-3]):[0-5]\d( завтра)?$/.test(body.pickupAt ?? '')) return { ok: false, error: 'bad pickup time' }
   return { ok: true, pickupAt: body.pickupAt, comment: String(body.comment ?? '').slice(0, 300) }
 }
 

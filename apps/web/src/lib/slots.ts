@@ -32,6 +32,20 @@ export function pickupSlots(
   return out
 }
 
+/**
+ * Слоты на сегодня, а если сегодня уже закрыто, то на завтра с открытия.
+ * Слоты на завтра помечены " завтра", чтобы бариста и гость видели день.
+ * shortcut: только «сегодня» и «завтра», выходных нет, потому что кофейня работает ежедневно.
+ */
+export function pickupOptions(now: Date, open: string, close: string, stepMin = 15): { tomorrow: boolean; slots: string[] } {
+  const today = pickupSlots(now, open, close, stepMin)
+  if (today.length) return { tomorrow: false, slots: today }
+  const nextDay = new Date(now)
+  nextDay.setDate(now.getDate() + 1)
+  nextDay.setHours(0, 0, 0, 0)
+  return { tomorrow: true, slots: pickupSlots(nextDay, open, close, stepMin).map((s) => `${s} завтра`) }
+}
+
 function hhmm(d: Date): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }

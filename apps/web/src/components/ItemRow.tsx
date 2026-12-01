@@ -19,6 +19,7 @@ export function ItemRow({
   const last = item.title.slice(cut)
   return (
     <button className={`row ${item.desc ? 'row--food' : ''}`} onClick={onAdd} aria-label={`${item.title}${item.cold ? ', холодный' : ''}${volume ? `, ${volume}` : ''}, ${priceLabel(item)}${inCart ? `, в заказе ${inCart}` : ''}. Добавить`}>
+      {item.photo && <img className="row__photo" src={item.photo} alt="" loading="lazy" />}
       <span className="row__name">
         {item.hit && <sup className="row__hit">хит</sup>}
         {head}

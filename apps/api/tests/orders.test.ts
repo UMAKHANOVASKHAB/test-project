@@ -68,6 +68,8 @@ describe('validateOrder', () => {
   it('отклоняет кривое время', () => {
     expect(validateOrder({ pickupAt: 'скоро' }).ok).toBe(false)
     expect(validateOrder({ pickupAt: '12:15' }).ok).toBe(true)
+    expect(validateOrder({ pickupAt: '08:00 завтра' }).ok).toBe(true)
+    expect(validateOrder({ pickupAt: '08:00 послезавтра' }).ok).toBe(false)
   })
 })
 

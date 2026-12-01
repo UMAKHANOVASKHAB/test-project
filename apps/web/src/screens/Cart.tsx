@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, newClientKey, type NewOrder, type Order } from '../lib/api'
 import { loyaltyState, stampsForOrder } from '../lib/loyalty'
 import { rub } from '../lib/money'
-import { pickupSlots } from '../lib/slots'
+import { pickupOptions } from '../lib/slots'
 import { currentUser, haptic, inTelegram, setMainButtonBusy, showAlert, showBackButton, showMainButton } from '../lib/telegram'
 import { cartTotal, linePrice } from '../state/cart'
 import { useCart } from '../state/CartContext'
@@ -12,7 +12,7 @@ import { Icon } from '../components/Icon'
 export function CartScreen({ menu, onDone, onBack }: { menu: Menu; onDone: (o: Order) => void; onBack: () => void }) {
   const { cart, dispatch } = useCart()
   const user = useMemo(currentUser, [])
-  const slots = useMemo(() => pickupSlots(new Date(), menu.shop.hours.open, menu.shop.hours.close, menu.shop.pickupStepMin), [menu])
+  const { slots, tomorrow } = useMemo(() => pickupOptions(new Date(), menu.shop.hours.open, menu.shop.hours.close, menu.shop.pickupStepMin), [menu])
   const [slot, setSlot] = useState(slots[0] ?? '')
   const [comment, setComment] = useState('')
   const [stamps, setStamps] = useState(0)
@@ -129,13 +129,16 @@ export function CartScreen({ menu, onDone, onBack }: { menu: Menu; onDone: (o: O
 
       <div className="block">
         <div className="block__label">Заберу в</div>
+        {tomorrow && (
+          <div className="muted">Сегодня мы уже закрыты. Можно заказать на завтра, работаем с {menu.shop.hours.open}.</div>
+        )}
         {closed ? (
           <div className="muted">Сегодня кофейня уже закрыта. Работаем {menu.shop.hours.open}–{menu.shop.hours.close}.</div>
         ) : (
           <div className="chips chips--scroll">
             {slots.slice(0, 16).map((s) => (
               <button key={s} className={`chip ${s === slot ? 'is-active' : ''}`} onClick={() => setSlot(s)}>
-                {s}
+                {s.replace(' завтра', '')}
               </button>
             ))}
           </div>

@@ -10,6 +10,7 @@ export interface MenuItem {
   desc?: string
   hit?: boolean
   cold?: boolean
+  photo?: string // путь от корня сайта, например "/menu/cheese-latte.jpg" (файл в apps/web/public/menu/)
   variants: Variant[]
 }
 
